@@ -14,28 +14,35 @@ interface SearchSuggestion {
 }
 
 interface SearchDropdownProps {
-  onClose: () => void;
+  onClose?: () => void;
+  variant?: "inline" | "overlay";
+  autoFocus?: boolean;
 }
 
 const API_BASE =
   process.env.NEXT_PUBLIC_PET_ECOMMERCE_API || "http://localhost:9000";
 
-export default function SearchDropdown({ onClose }: SearchDropdownProps) {
+export default function SearchDropdown({
+  onClose,
+  variant = "overlay",
+  autoFocus = true,
+}: SearchDropdownProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Focus input on mount
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (autoFocus && variant === "overlay") {
+      inputRef.current?.focus();
+    }
+  }, [autoFocus, variant]);
 
-  // Fetch suggestions with debounce
   const fetchSuggestions = useCallback(async (q: string) => {
     if (q.trim().length < 2) {
       setSuggestions([]);
@@ -64,30 +71,33 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       void fetchSuggestions(query);
-    }, 300);
+    }, 280);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query, fetchSuggestions]);
 
-  // Click outside to close
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(e.target as Node)
       ) {
-        onClose();
+        setIsFocused(false);
+        if (variant === "overlay") {
+          onClose?.();
+        }
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
+  }, [onClose, variant]);
 
   const navigateToSearch = useCallback(
     (q: string) => {
       if (!q.trim()) return;
-      onClose();
+      setIsFocused(false);
+      onClose?.();
       router.push(`/search?q=${encodeURIComponent(q.trim())}`);
     },
     [router, onClose]
@@ -97,7 +107,8 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
     if (e.key === "Enter") {
       if (activeIndex >= 0 && suggestions[activeIndex]) {
         const item = suggestions[activeIndex];
-        onClose();
+        setIsFocused(false);
+        onClose?.();
         router.push(`/products/${item.slug ?? item._id}`);
       } else {
         navigateToSearch(query);
@@ -109,28 +120,39 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
       e.preventDefault();
       setActiveIndex((prev) => Math.max(prev - 1, -1));
     } else if (e.key === "Escape") {
-      onClose();
+      setIsFocused(false);
+      inputRef.current?.blur();
+      onClose?.();
     }
   };
 
-  const showDropdown = query.trim().length >= 2;
+  const showDropdown =
+    query.trim().length >= 2 && (variant === "overlay" || isFocused);
+
+  const containerClass =
+    variant === "inline"
+      ? "relative w-full"
+      : "relative w-full";
 
   return (
-    <div
-      ref={dropdownRef}
-      className="absolute right-0 top-[calc(100%+12px)] z-50 w-[calc(100vw-2rem)] max-w-sm"
-    >
-      {/* Input box */}
-      <div className="flex items-center gap-2 rounded-lg border border-neutral-20 bg-white px-4 py-2.5 shadow-lg focus-within:border-primary-3">
-        <IoSearchOutline size={18} className="shrink-0 text-neutral-5" />
+    <div ref={dropdownRef} className={containerClass}>
+      <div
+        className={`flex items-center gap-2.5 rounded-full border transition-all ${
+          variant === "inline"
+            ? "border-neutral-7 bg-neutral-9 px-4 py-2 focus-within:border-neutral-4 focus-within:bg-white focus-within:shadow-xs"
+            : "border-neutral-7 bg-neutral-9 px-4 py-2.5 focus-within:border-neutral-4 focus-within:bg-white"
+        }`}
+      >
+        <IoSearchOutline size={18} className="shrink-0 text-neutral-4" />
         <input
           ref={inputRef}
           type="text"
           value={query}
+          onFocus={() => setIsFocused(true)}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Tìm kiếm sản phẩm..."
-          className="flex-1 bg-transparent text-sm text-neutral-1 outline-none placeholder:text-neutral-5"
+          placeholder="Tìm thức ăn, pate, phụ kiện cho chó mèo..."
+          className="min-w-0 flex-1 bg-transparent text-sm text-neutral-1 outline-none placeholder:text-neutral-4"
           aria-label="Tìm kiếm sản phẩm"
           aria-autocomplete="list"
           aria-controls="search-suggestions"
@@ -146,68 +168,79 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
               setSuggestions([]);
               inputRef.current?.focus();
             }}
-            className="text-neutral-5 transition-colors hover:text-neutral-3"
+            className="rounded-full p-0.5 text-neutral-4 transition-colors hover:bg-neutral-8 hover:text-neutral-1"
             aria-label="Xóa từ khóa"
           >
             <IoCloseOutline size={18} />
           </button>
         ) : null}
+        {variant === "inline" && query.trim().length > 0 ? (
+          <button
+            type="button"
+            onClick={() => navigateToSearch(query)}
+            className="shrink-0 rounded-full bg-primary-1 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-primary-2"
+          >
+            Tìm
+          </button>
+        ) : null}
       </div>
 
-      {/* Suggestions dropdown */}
       {showDropdown && (
         <div
           id="search-suggestions"
           role="listbox"
-          className="mt-1 overflow-hidden rounded-lg border border-neutral-20 bg-white shadow-xl"
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-neutral-7 bg-white shadow-xl ring-1 ring-black/5"
         >
           {loading ? (
-            <div className="flex items-center justify-center gap-2 px-4 py-4 text-sm text-neutral-5">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-20 border-t-primary-3" />
-              Đang tìm...
+            <div className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-neutral-4">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-7 border-t-primary-1" />
+              Đang tìm kiếm...
             </div>
           ) : suggestions.length > 0 ? (
             <>
-              {suggestions.map((item, idx) => (
-                <button
-                  key={item._id}
-                  id={`suggestion-${idx}`}
-                  role="option"
-                  aria-selected={idx === activeIndex}
-                  type="button"
-                  className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${idx === activeIndex
-                      ? "bg-primary-6 text-primary-1"
-                      : "hover:bg-neutral-10"
+              <div className="divide-y divide-neutral-8">
+                {suggestions.map((item, idx) => (
+                  <button
+                    key={item._id}
+                    id={`suggestion-${idx}`}
+                    role="option"
+                    aria-selected={idx === activeIndex}
+                    type="button"
+                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                      idx === activeIndex
+                        ? "bg-neutral-9 text-primary-1"
+                        : "hover:bg-neutral-9"
                     }`}
-                  onClick={() => {
-                    onClose();
-                    router.push(`/products/${item.slug ?? item._id}`);
-                  }}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                >
-                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-neutral-10 bg-neutral-10">
-                    <SafeImage
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="object-contain p-1"
-                    />
-                  </div>
-                  <div className="flex min-w-0 flex-col">
-                    <span className="line-clamp-1 text-sm font-medium text-neutral-1">
-                      {item.name}
-                    </span>
-                    <span className="text-xs font-semibold text-primary-1">
-                      {item.price.toLocaleString("vi-VN")}₫
-                    </span>
-                  </div>
-                </button>
-              ))}
+                    onClick={() => {
+                      setIsFocused(false);
+                      onClose?.();
+                      router.push(`/products/${item.slug ?? item._id}`);
+                    }}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                  >
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-neutral-8 bg-neutral-9">
+                      <SafeImage
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        className="object-contain p-1"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="line-clamp-1 text-sm font-medium text-neutral-1">
+                        {item.name}
+                      </span>
+                      <span className="price-nums text-xs font-semibold text-primary-1">
+                        {item.price.toLocaleString("vi-VN")}₫
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
 
-              {/* Footer: "Xem tất cả kết quả" */}
               <button
                 type="button"
-                className="flex w-full items-center justify-center gap-1.5 border-t border-neutral-10 px-4 py-2.5 text-sm font-medium text-primary-3 transition-colors hover:bg-primary-6"
+                className="flex w-full items-center justify-center gap-1.5 border-t border-neutral-8 bg-neutral-9/60 px-4 py-2.5 text-xs font-semibold text-primary-1 transition-colors hover:bg-primary-6"
                 onClick={() => navigateToSearch(query)}
               >
                 <IoSearchOutline size={15} />
@@ -215,8 +248,8 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
               </button>
             </>
           ) : (
-            <div className="px-4 py-4 text-center text-sm text-neutral-5">
-              Không tìm thấy sản phẩm phù hợp
+            <div className="px-4 py-5 text-center text-sm text-neutral-4">
+              Không tìm thấy sản phẩm phù hợp với &ldquo;{query}&rdquo;
             </div>
           )}
         </div>

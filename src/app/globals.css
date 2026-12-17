@@ -2,37 +2,43 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #111827;
 }
 
 @theme {
   --color-primary-1: #d3242c;
-  --color-primary-2: #dc5056;
+  --color-primary-2: #b91c24;
   --color-primary-3: #e57c80;
   --color-primary-4: #eda7ab;
   --color-primary-5: #f6d3d5;
-  --color-primary-6: #fbe9ea;
+  --color-primary-6: #fef2f2;
   --color-secondary-1: #f2bc57;
   --color-secondary-2: #f5c979;
   --color-secondary-3: #f7d79a;
   --color-secondary-4: #fae4bc;
   --color-secondary-5: #fcf2dd;
   --color-secondary-6: #fffcfa;
-  --color-neutral-black: #09101d;
-  --color-neutral-1: #2c3a4b;
-  --color-neutral-2: #404b5a;
-  --color-neutral-3: #545d69;
-  --color-neutral-4: #6d7580;
-  --color-neutral-5: #858c94;
-  --color-neutral-7: #dadee3;
-  --color-neutral-10: #fcfcfd;
-  --color-neutral-20: #d6dde6;
+  --color-neutral-black: #111827;
+  --color-neutral-1: #1f2937;
+  --color-neutral-2: #374151;
+  --color-neutral-3: #4b5563;
+  --color-neutral-4: #6b7280;
+  --color-neutral-5: #9ca3af;
+  --color-neutral-6: #d1d5db;
+  --color-neutral-7: #e5e7eb;
+  --color-neutral-8: #f3f4f6;
+  --color-neutral-9: #f9fafb;
+  --color-neutral-10: #f8f9fa;
+  --color-neutral-20: #e2e8f0;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8f9fa;
+  --color-surface-muted: #f3f4f6;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --animate-fadeIn: fadeIn 0.3s ease-out;
+  --animate-fadeIn: fadeIn 0.25s ease-out;
 
   @keyframes fadeIn {
     from {
@@ -45,18 +51,29 @@
     }
   }
 }
+
 @layer utilities {
   .py-15 {
     padding-top: 3.75rem;
     padding-bottom: 3.75rem;
   }
+
+  .price-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 button {
@@ -66,6 +83,6 @@ button {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 

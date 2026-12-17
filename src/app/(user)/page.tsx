@@ -1,6 +1,8 @@
 import HeroSlider from "@/components/hero-slider";
+import QuickCategories from "@/components/quick-categories";
 import RetailBenefits from "@/components/retail-benefits";
 import ProductSection from "@/features/guest/product/components/product-section";
+import { getCategories } from "@/features/guest/category";
 import {
   getLatestProducts,
   getPopularProducts,
@@ -28,48 +30,77 @@ const formatTimeline = (startDate?: string, endDate?: string): string => {
     year: "numeric",
   });
 
-  return `${formatter.format(start)} - ${formatter.format(end)}`;
+  return `Áp dụng từ ${formatter.format(start)} đến ${formatter.format(end)}`;
 };
 
 export default async function Home() {
   const cookieStore = await cookies();
   const userId = cookieStore.get("userId")?.value || "";
-  const newProducts = await getLatestProducts();
-  const popularProducts = await getPopularProducts();
-  const bestSellingProducts = await getBestSellingProducts();
-  const discountProgramData = await getDiscountProgramProducts();
-  const recommendedProducts = await getRecommendedProductsForCustomer(userId, 12, 20);
+
+  const [
+    categories,
+    newProducts,
+    popularProducts,
+    bestSellingProducts,
+    discountProgramData,
+    recommendedProducts,
+  ] = await Promise.all([
+    getCategories(),
+    getLatestProducts(),
+    getPopularProducts(),
+    getBestSellingProducts(),
+    getDiscountProgramProducts(),
+    getRecommendedProductsForCustomer(userId, 12, 20),
+  ]);
 
   return (
-    <div>
+    <div className="pb-6">
       <HeroSlider />
+
       <div className="container mx-auto px-4">
-        {discountProgramData && (
+        <QuickCategories categories={categories} />
+
+        {discountProgramData && discountProgramData.products?.length > 0 ? (
           <ProductSection
-          title={discountProgramData.name}
-          subtitle={formatTimeline(discountProgramData.startDate, discountProgramData.endDate)}
-          countdownTo={discountProgramData.endDate}
-          products={discountProgramData.products}
+            variant="flash-sale"
+            title={discountProgramData.name}
+            subtitle={formatTimeline(
+              discountProgramData.startDate,
+              discountProgramData.endDate,
+            )}
+            countdownTo={discountProgramData.endDate}
+            products={discountProgramData.products}
+            viewAllHref="/category"
           />
-        )}
-        {recommendedProducts && recommendedProducts.length > 0 && (
-          <ProductSection products={recommendedProducts || []} />
-        )}
+        ) : null}
+
+        {recommendedProducts && recommendedProducts.length > 0 ? (
+          <ProductSection
+            title="Gợi ý dành cho bạn"
+            subtitle="Chọn lọc theo sở thích mua sắm của bạn"
+            products={recommendedProducts}
+            viewAllHref="/category"
+          />
+        ) : null}
+
         <ProductSection
-          title="SẢN PHẨM MỚI"
+          title="Sản phẩm mới"
           products={newProducts || []}
           viewAllHref="/category?productType=new"
         />
+
         <ProductSection
-          title="SẢN PHẨM ƯA CHUỘNG"
+          title="Sản phẩm ưa chuộng"
           products={popularProducts || []}
           viewAllHref="/category?productType=popular"
         />
+
         <ProductSection
-          title="SẢN PHẨM BÁN CHẠY"
+          title="Sản phẩm bán chạy"
           products={bestSellingProducts || []}
           viewAllHref="/category?productType=best-selling"
         />
+
         <RetailBenefits />
       </div>
     </div>

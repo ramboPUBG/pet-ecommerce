@@ -1,6 +1,6 @@
 import SafeImage from "@/components/safe-image";
 import Link from "next/link";
-import { IoCloseOutline } from "react-icons/io5";
+import { IoTrashOutline } from "react-icons/io5";
 import type { CartItem } from "@/store";
 
 interface CartItemsTableProps {
@@ -17,96 +17,128 @@ export default function CartItemsTable({
   formatCurrency,
 }: CartItemsTableProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-neutral-7">
-      <div className="hidden grid-cols-[1fr_180px_140px_70px] items-center bg-neutral-10 px-6 py-4 text-sm font-semibold text-neutral-1 md:grid">
-        <span>Sản phẩm</span>
-        <span className="text-left">Số lượng</span>
-        <span className="text-left">Giá</span>
-        <span className="text-right">&nbsp;</span>
+    <div className="overflow-hidden rounded-2xl border border-neutral-7 bg-white">
+      {/* Desktop Table Header */}
+      <div className="hidden grid-cols-[1fr_144px_140px_48px] items-center border-b border-neutral-8 bg-neutral-9/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-neutral-4 md:grid">
+        <span>Sản phẩm ({items.length})</span>
+        <span className="text-center">Số lượng</span>
+        <span className="text-right">Thành tiền</span>
+        <span className="sr-only">Thao tác</span>
       </div>
 
-      <div className="divide-y divide-neutral-7">
+      <div className="divide-y divide-neutral-8">
         {items.map((item) => (
-          <div key={item._id} className="px-4 py-4 md:px-6 md:py-5">
-            <div className="flex gap-3 md:hidden">
-              <div className="relative h-18 w-18 shrink-0 overflow-hidden rounded-lg bg-neutral-10">
-                <SafeImage src={item.image} alt={item.name} fill className="object-contain p-1" />
-              </div>
+          <div key={item._id} className="px-4 py-4 sm:px-6 sm:py-5">
+            {/* Mobile Item Card */}
+            <div className="flex gap-3.5 md:hidden">
+              <Link
+                href={item.slug ? `/products/${item.slug}` : "#"}
+                className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-neutral-8 bg-neutral-9"
+              >
+                <SafeImage
+                  src={item.image}
+                  alt={item.name}
+                  fill
+                  className="object-contain p-1.5"
+                />
+              </Link>
 
               <div className="min-w-0 flex-1">
-                <Link
-                  href={item.slug ? `/products/${item.slug}` : "#"}
-                  className="line-clamp-2 text-sm font-semibold text-neutral-1 transition-colors hover:text-primary-1"
-                >
-                  {item.name}
-                </Link>
+                <div className="flex items-start justify-between gap-2">
+                  <Link
+                    href={item.slug ? `/products/${item.slug}` : "#"}
+                    className="line-clamp-2 text-sm font-semibold leading-snug text-neutral-1 transition-colors hover:text-primary-1"
+                  >
+                    {item.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item._id)}
+                    className="shrink-0 rounded-lg p-1.5 text-neutral-4 transition-colors hover:bg-primary-6 hover:text-primary-1"
+                    aria-label="Xóa sản phẩm"
+                  >
+                    <IoTrashOutline size={17} />
+                  </button>
+                </div>
+
+                <p className="price-nums mt-1 text-xs text-neutral-4">
+                  Đơn giá: {formatCurrency(item.price)}
+                </p>
 
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center overflow-hidden rounded-lg border border-neutral-7">
+                  <div className="inline-flex items-center overflow-hidden rounded-xl border border-neutral-7 bg-white">
                     <button
+                      type="button"
                       onClick={() => updateItemQuantity(item._id, Math.max(1, item.quantity - 1))}
-                      className="px-3 py-2 text-lg text-neutral-4 transition-colors hover:text-primary-1"
+                      className="flex h-8 w-8 items-center justify-center text-base text-neutral-3 transition-colors hover:bg-neutral-9 hover:text-neutral-black"
                       aria-label="Giảm số lượng"
                     >
-                      -
+                      −
                     </button>
-                    <span className="min-w-10 border-x border-neutral-7 px-3 py-2 text-center text-neutral-1">
+                    <span className="price-nums min-w-9 border-x border-neutral-8 text-center text-xs font-semibold text-neutral-1">
                       {item.quantity}
                     </span>
                     <button
+                      type="button"
                       onClick={() => updateItemQuantity(item._id, item.quantity + 1)}
-                      className="px-3 py-2 text-lg text-neutral-4 transition-colors hover:text-primary-1"
+                      className="flex h-8 w-8 items-center justify-center text-base text-neutral-3 transition-colors hover:bg-neutral-9 hover:text-neutral-black"
                       aria-label="Tăng số lượng"
                     >
                       +
                     </button>
                   </div>
 
-                  <button
-                    onClick={() => removeItem(item._id)}
-                    className="rounded-md border border-primary-1 p-2 text-primary-1 transition-colors hover:bg-primary-1 hover:text-white"
-                    aria-label="Xóa sản phẩm"
-                  >
-                    <IoCloseOutline size={16} />
-                  </button>
+                  <p className="price-nums text-base font-bold text-neutral-black">
+                    {formatCurrency(item.price * item.quantity)}
+                  </p>
                 </div>
-
-                <p className="mt-3 text-lg font-bold text-neutral-1">
-                  {formatCurrency(item.price * item.quantity)}
-                </p>
               </div>
             </div>
 
-            <div className="hidden grid-cols-[1fr_180px_140px_70px] items-center gap-0 md:grid">
-              <div className="flex items-center gap-4">
-                <div className="relative h-25 w-25 shrink-0 overflow-hidden rounded-lg bg-neutral-10">
-                  <SafeImage src={item.image} alt={item.name} fill className="object-contain p-1" />
-                </div>
-                <div>
+            {/* Desktop Item Row */}
+            <div className="hidden grid-cols-[1fr_144px_140px_48px] items-center gap-4 md:grid">
+              <div className="flex min-w-0 items-center gap-4">
+                <Link
+                  href={item.slug ? `/products/${item.slug}` : "#"}
+                  className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-neutral-8 bg-neutral-9"
+                >
+                  <SafeImage
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    className="object-contain p-1.5"
+                  />
+                </Link>
+                <div className="min-w-0">
                   <Link
                     href={item.slug ? `/products/${item.slug}` : "#"}
-                    className="line-clamp-2 font-semibold text-neutral-1 transition-colors hover:text-primary-1"
+                    className="line-clamp-2 text-sm font-semibold leading-snug text-neutral-1 transition-colors hover:text-primary-1"
                   >
                     {item.name}
                   </Link>
+                  <p className="price-nums mt-1 text-xs text-neutral-4">
+                    {formatCurrency(item.price)} / sản phẩm
+                  </p>
                 </div>
               </div>
 
-              <div className="flex justify-start">
-                <div className="inline-flex items-center overflow-hidden rounded-lg border border-neutral-7">
+              <div className="flex justify-center">
+                <div className="inline-flex items-center overflow-hidden rounded-xl border border-neutral-7 bg-white">
                   <button
+                    type="button"
                     onClick={() => updateItemQuantity(item._id, Math.max(1, item.quantity - 1))}
-                    className="px-3 py-2 text-lg text-neutral-4 transition-colors hover:text-primary-1"
+                    className="flex h-9 w-9 items-center justify-center text-base text-neutral-3 transition-colors hover:bg-neutral-9 hover:text-neutral-black"
                     aria-label="Giảm số lượng"
                   >
-                    -
+                    −
                   </button>
-                  <span className="min-w-10 border-x border-neutral-7 px-3 py-2 text-center text-neutral-1">
+                  <span className="price-nums min-w-10 border-x border-neutral-8 text-center text-sm font-semibold text-neutral-1">
                     {item.quantity}
                   </span>
                   <button
+                    type="button"
                     onClick={() => updateItemQuantity(item._id, item.quantity + 1)}
-                    className="px-3 py-2 text-lg text-neutral-4 transition-colors hover:text-primary-1"
+                    className="flex h-9 w-9 items-center justify-center text-base text-neutral-3 transition-colors hover:bg-neutral-9 hover:text-neutral-black"
                     aria-label="Tăng số lượng"
                   >
                     +
@@ -114,17 +146,18 @@ export default function CartItemsTable({
                 </div>
               </div>
 
-              <div className="text-left text-lg font-bold text-neutral-1">
+              <div className="price-nums text-right text-base font-bold text-neutral-black">
                 {formatCurrency(item.price * item.quantity)}
               </div>
 
               <div className="flex justify-end">
                 <button
+                  type="button"
                   onClick={() => removeItem(item._id)}
-                  className="rounded-md border border-primary-1 p-2 text-primary-1 transition-colors hover:bg-primary-1 hover:text-white"
+                  className="rounded-lg p-2 text-neutral-4 transition-colors hover:bg-primary-6 hover:text-primary-1"
                   aria-label="Xóa sản phẩm"
                 >
-                  <IoCloseOutline size={18} />
+                  <IoTrashOutline size={18} />
                 </button>
               </div>
             </div>

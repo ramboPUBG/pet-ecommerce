@@ -23,7 +23,7 @@ interface CartPageContentProps {
   }>;
 }
 
-const formatCurrency = (value: number) => `${value.toLocaleString("vi-VN")} đ`;
+const formatCurrency = (value: number) => `${value.toLocaleString("vi-VN")}₫`;
 
 export default function CartPageContent({ initialItems, initialCoupons }: CartPageContentProps) {
   const { showWarning } = useToast();
@@ -61,15 +61,24 @@ export default function CartPageContent({ initialItems, initialCoupons }: CartPa
   const grandTotal = totalPrice + shippingFee;
 
   return (
-    <section className="container mx-auto px-4 pb-12">
+    <section className="container mx-auto px-4 pb-14">
       <CartProgress currentStep={1} />
 
-      <h1 className="mb-5 text-3xl font-bold uppercase text-neutral-1">Giỏ hàng</h1>
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-black sm:text-3xl">
+          Giỏ hàng của bạn
+        </h1>
+        {items.length > 0 ? (
+          <p className="price-nums text-sm text-neutral-4">
+            {items.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm
+          </p>
+        ) : null}
+      </div>
 
       {items.length === 0 ? (
         <CartEmptyState />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px] lg:gap-8">
           <CartItemsTable
             items={items}
             updateItemQuantity={handleUpdateItemQuantity}

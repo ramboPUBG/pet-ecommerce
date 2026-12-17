@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { FaChevronDown, FaRegUserCircle } from "react-icons/fa";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FaChevronDown } from "react-icons/fa";
 import {
   IoCartOutline,
   IoCloseOutline,
   IoMenuOutline,
+  IoPersonOutline,
   IoSearchOutline,
 } from "react-icons/io5";
 import { BrandItem } from "@/features/guest/brand";
@@ -50,6 +51,7 @@ export default function Header({
     {},
   );
   const [mobileLoadingCategorySlug, setMobileLoadingCategorySlug] = useState<string | null>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const activeCategories = useMemo(
     () => categories?.filter((category) => category.is_active) ?? [],
@@ -71,6 +73,17 @@ export default function Header({
   }, []);
 
   useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -87,7 +100,9 @@ export default function Header({
   }, [activeCategories, mobileOpenCategorySlug]);
 
   useEffect(() => {
-    const activeCategory = activeCategories.find((category) => category.slug === mobileOpenCategorySlug);
+    const activeCategory = activeCategories.find(
+      (category) => category.slug === mobileOpenCategorySlug,
+    );
 
     if (!mobileMenuOpen || !activeCategory) {
       return;
@@ -119,7 +134,9 @@ export default function Header({
         }
       } finally {
         if (!cancelled) {
-          setMobileLoadingCategorySlug((current) => (current === activeCategory.slug ? null : current));
+          setMobileLoadingCategorySlug((current) =>
+            current === activeCategory.slug ? null : current,
+          );
         }
       }
     };
@@ -150,55 +167,125 @@ export default function Header({
     }
   };
 
+  const useTwoColBrands = activeBrands.length > 6;
+
   return (
-    <header className="w-full border-b border-neutral-7 bg-white">
-      <div className="hidden bg-secondary-2 px-4 py-2 md:block">
-        <div className="container mx-auto flex items-center gap-3 text-xs sm:text-sm">
-          <div className="hidden items-center gap-2 text-neutral-black md:flex">
-            <Link href="/contact" className="transition-colors hover:text-primary-1">
-              Chăm sóc khách hàng
-            </Link>
-            <span>-</span>
-            <Link href="/userinfo" className="transition-colors hover:text-primary-1">
+    <header className="sticky top-0 z-40 w-full border-b border-neutral-7 bg-white/95 backdrop-blur-md">
+      {/* Subtle Minimal Announcement Bar */}
+      <div className="bg-neutral-black text-white/85">
+        <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-1.5 text-xs">
+          <p className="truncate font-normal">
+            Chính hãng 100% · Giao nhanh nội thành TP.HCM · Đổi trả dễ dàng trong 7 ngày
+          </p>
+
+          <div className="hidden shrink-0 items-center gap-4 md:flex">
+            <Link href="/userinfo" className="transition-colors hover:text-white">
               Kiểm tra đơn hàng
             </Link>
-            <span>-</span>
-            <Link href="/about" className="transition-colors hover:text-primary-1">
-              Hợp tác cùng Pet Spots
+            <span className="text-white/25">|</span>
+            <Link href="/contact" className="transition-colors hover:text-white">
+              Chăm sóc khách hàng
             </Link>
-            <span>-</span>
-            <a href="tel:0909090909" className="transition-colors hover:text-primary-1">
-              Đặt hàng nhanh 0909090909
+            <span className="text-white/25">|</span>
+            <a
+              href="tel:0909090909"
+              className="price-nums font-medium text-white transition-colors hover:text-primary-4"
+            >
+              Hotline: 0909 090 909
             </a>
           </div>
+        </div>
+      </div>
 
-          <a
-            href="tel:0909090909"
-            className="line-clamp-1 text-neutral-black transition-colors hover:text-primary-1 md:hidden"
+      {/* Main Header Row */}
+      <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-7 text-neutral-2 transition hover:border-neutral-4 hover:bg-neutral-9 lg:hidden"
+            onClick={() => {
+              setMobileMenuOpen((prev) => {
+                const nextOpen = !prev;
+                if (nextOpen) {
+                  setMobileOpenCategorySlug(null);
+                  setMobileOpenBrandPanel(false);
+                }
+                return nextOpen;
+              });
+              setSearchOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            aria-label="Mở menu"
           >
-            Đặt hàng nhanh 0909090909
-          </a>
+            {mobileMenuOpen ? <IoCloseOutline size={22} /> : <IoMenuOutline size={22} />}
+          </button>
 
-          <div className="relative ml-auto">
+          <Link href="/" className="shrink-0" onClick={handleCloseOverlays}>
+            <Image
+              src="/logo.png"
+              alt="Pet Spots Logo"
+              width={120}
+              height={60}
+              className="h-9 w-auto object-contain sm:h-10"
+              priority
+            />
+          </Link>
+        </div>
+
+        {/* Always-Visible Inline Search on Desktop */}
+        <div className="hidden max-w-xl flex-1 lg:block">
+          <SearchDropdown variant="inline" autoFocus={false} />
+        </div>
+
+        {/* Right Action Icons */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen((prev) => !prev);
+              setMobileMenuOpen(false);
+              setAccountMenuOpen(false);
+            }}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl transition-colors lg:hidden ${
+              searchOpen
+                ? "bg-primary-6 text-primary-1"
+                : "text-neutral-2 hover:bg-neutral-9 hover:text-primary-1"
+            }`}
+            aria-label="Tìm kiếm"
+          >
+            {searchOpen ? <IoCloseOutline size={22} /> : <IoSearchOutline size={22} />}
+          </button>
+
+          {/* Account Menu */}
+          <div className="relative" ref={accountMenuRef}>
             <button
               type="button"
               onClick={() => setAccountMenuOpen((prev) => !prev)}
-              className="flex items-center gap-1 text-neutral-1 transition-colors hover:text-primary-1"
+              className="inline-flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-neutral-2 transition-colors hover:bg-neutral-9 hover:text-primary-1 sm:px-3"
               aria-label="Tài khoản"
             >
-              <FaRegUserCircle size={20} />
-              <FaChevronDown size={11} />
+              <IoPersonOutline size={20} />
+              <span className="hidden sm:inline">
+                {isLoggedIn ? "Tài khoản" : "Đăng nhập"}
+              </span>
+              <FaChevronDown
+                size={10}
+                className={`hidden text-neutral-5 transition-transform sm:inline ${
+                  accountMenuOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
             {accountMenuOpen ? (
-              <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-md border border-neutral-20 bg-white shadow-lg">
+              <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 overflow-hidden rounded-xl border border-neutral-7 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
                 {isLoggedIn ? (
                   <>
                     {isAdmin ? (
                       <Link
                         href="/admin/dashboard"
                         onClick={() => setAccountMenuOpen(false)}
-                        className="block px-4 py-2 text-sm text-neutral-1 transition hover:bg-neutral-10"
+                        className="block rounded-lg px-3 py-2 text-sm font-medium text-primary-1 transition hover:bg-primary-6"
                       >
                         Trang quản trị
                       </Link>
@@ -206,13 +293,14 @@ export default function Header({
                     <Link
                       href="/userinfo"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-sm text-neutral-1 transition hover:bg-neutral-10"
+                      className="block rounded-lg px-3 py-2 text-sm text-neutral-2 transition hover:bg-neutral-9 hover:text-neutral-black"
                     >
                       Thông tin cá nhân
                     </Link>
+                    <div className="my-1 border-t border-neutral-8" />
                     <button
                       type="button"
-                      className="block w-full px-4 py-2 text-left text-sm text-neutral-1 transition hover:bg-neutral-10"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-3 transition hover:bg-neutral-9 hover:text-primary-1"
                       onClick={handleLogout}
                     >
                       Đăng xuất
@@ -221,203 +309,182 @@ export default function Header({
                 ) : (
                   <>
                     <Link
-                      href="/register"
-                      onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-sm text-neutral-1 transition hover:bg-neutral-10"
-                    >
-                      Đăng ký
-                    </Link>
-                    <Link
                       href="/login"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block px-4 py-2 text-sm text-neutral-1 transition hover:bg-neutral-10"
+                      className="block rounded-lg px-3 py-2 text-sm font-medium text-neutral-1 transition hover:bg-neutral-9 hover:text-primary-1"
                     >
                       Đăng nhập
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-neutral-3 transition hover:bg-neutral-9 hover:text-primary-1"
+                    >
+                      Tạo tài khoản mới
                     </Link>
                   </>
                 )}
               </div>
             ) : null}
           </div>
+
+          {/* Cart Button */}
+          <Link
+            href="/cart"
+            onClick={handleCloseOverlays}
+            className="relative inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-7 bg-white px-3 text-sm font-medium text-neutral-1 transition-all hover:border-neutral-4 hover:bg-neutral-9"
+            aria-label="Giỏ hàng"
+          >
+            <IoCartOutline size={21} />
+            <span className="hidden sm:inline">Giỏ hàng</span>
+            {cartCount > 0 ? (
+              <span className="price-nums inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-1 px-1.5 text-[11px] font-bold text-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            ) : null}
+          </Link>
         </div>
       </div>
 
-      <div className="px-4 py-3">
-        <div className="container mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-md border border-neutral-20 p-2 text-neutral-2 transition hover:border-primary-1 hover:text-primary-1 lg:hidden"
-              onClick={() => {
-                setMobileMenuOpen((prev) => {
-                  const nextOpen = !prev;
-                  if (nextOpen) {
-                    setMobileOpenCategorySlug(null);
-                    setMobileOpenBrandPanel(false);
-                  }
-                  return nextOpen;
-                });
-                setSearchOpen(false);
-                setAccountMenuOpen(false);
-              }}
-              aria-label="Mở menu"
-            >
-              {mobileMenuOpen ? (
-                <IoCloseOutline size={20} />
-              ) : (
-                <IoMenuOutline size={20} />
-              )}
-            </button>
+      {/* Expandable Mobile Search Bar */}
+      {searchOpen ? (
+        <div className="border-t border-neutral-8 bg-white px-4 py-2.5 lg:hidden">
+          <SearchDropdown
+            variant="overlay"
+            autoFocus={true}
+            onClose={() => setSearchOpen(false)}
+          />
+        </div>
+      ) : null}
 
-            <Link href="/" className="shrink-0" onClick={handleCloseOverlays}>
-              <Image
-                src="/logo.png"
-                alt="Pet Spots Logo"
-                width={120}
-                height={80}
-                className="h-auto w-24 object-contain sm:w-28"
-                priority
+      {/* Desktop Category Navigation Bar */}
+      <div className="hidden border-t border-neutral-8 bg-white lg:block">
+        <nav className="container mx-auto flex items-center gap-7 px-4 py-2.5">
+          <Link
+            href="/category"
+            className="text-sm font-semibold text-neutral-black transition-colors hover:text-primary-1"
+          >
+            Tất cả sản phẩm
+          </Link>
+
+          <span className="h-4 w-px bg-neutral-7" aria-hidden="true" />
+
+          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-1">
+            {activeCategories.map((category) => (
+              <CategoryDropdown
+                key={category._id}
+                categoryId={category._id}
+                categoryName={category.name}
+                categorySlug={category.slug}
               />
-            </Link>
+            ))}
+
+            {activeBrands.length > 0 ? (
+              <div className="group relative">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-neutral-2 transition-colors hover:text-primary-1"
+                >
+                  <span>Thương hiệu</span>
+                  <FaChevronDown
+                    size={10}
+                    className="text-neutral-5 transition-transform duration-200 group-hover:rotate-180 group-hover:text-primary-1"
+                  />
+                </button>
+
+                <div className="invisible absolute left-0 top-full z-50 pt-2.5 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100">
+                  <div
+                    className={`rounded-xl border border-neutral-7 bg-white p-2 shadow-lg ring-1 ring-black/5 ${
+                      useTwoColBrands
+                        ? "grid w-96 grid-cols-2 gap-1"
+                        : "min-w-48 space-y-0.5"
+                    }`}
+                  >
+                    {activeBrands.map((brand) => (
+                      <Link
+                        key={brand._id}
+                        href={`/brands/${brand.slug}`}
+                        className="block rounded-lg px-3 py-2 text-sm text-neutral-2 transition-colors hover:bg-neutral-9 hover:text-primary-1"
+                      >
+                        {brand.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
 
-          <nav className="hidden flex-1 items-center justify-center gap-6 lg:flex">
+          <div className="flex shrink-0 items-center gap-5">
             {staticLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-neutral-1 transition-colors hover:text-primary-1"
+                className="text-sm text-neutral-4 transition-colors hover:text-neutral-black"
               >
                 {link.label}
               </Link>
             ))}
-
-            {categories
-              ?.filter((category) => category.is_active)
-              .map((category) => (
-                <CategoryDropdown
-                  key={category._id}
-                  categoryId={category._id}
-                  categoryName={category.name}
-                  categorySlug={category.slug}
-                />
-              ))}
-
-            {brands && brands.length > 0 ? (
-              <div className="group relative">
-                <button className="flex items-center gap-1 text-neutral-1 transition-colors hover:text-primary-1">
-                  Thương hiệu
-                  <FaChevronDown size={14} />
-                </button>
-
-                <div className="invisible absolute left-0 top-full z-50 mt-2 w-52 rounded-md border border-neutral-20 bg-white opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
-                  {brands.map((brand) => (
-                    <Link
-                      key={brand._id}
-                      href={`/brands/${brand.slug}`}
-                      className="block px-4 py-2 text-neutral-1 transition hover:bg-neutral-10"
-                    >
-                      {brand.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <div className="relative flex items-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchOpen((prev) => !prev);
-                  setMobileMenuOpen(false);
-                }}
-                className={`flex items-center transition-colors ${searchOpen ? "text-primary-1" : "text-neutral-1"
-                  }`}
-                aria-label="Tìm kiếm"
-              >
-                <IoSearchOutline size={24} />
-              </button>
-
-              {searchOpen ? (
-                <SearchDropdown onClose={() => setSearchOpen(false)} />
-              ) : null}
-            </div>
-
-            <Link
-              href="/cart"
-              className="relative flex items-center"
-              onClick={handleCloseOverlays}
-            >
-              <IoCartOutline className="text-neutral-1" size={24} />
-              {cartCount > 0 ? (
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary-1 text-xs text-white">
-                  {cartCount}
-                </span>
-              ) : null}
-            </Link>
           </div>
-        </div>
+        </nav>
       </div>
 
+      {/* Mobile Slide-Over Drawer */}
       <div
-        className={`fixed inset-0 z-70 transition lg:hidden ${mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
-          }`}
+        className={`fixed inset-0 z-70 transition lg:hidden ${
+          mobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
       >
         <button
           type="button"
           aria-label="Đóng menu"
           onClick={() => setMobileMenuOpen(false)}
-          className={`absolute inset-0 z-40 bg-neutral-black/45 transition-opacity ${mobileMenuOpen ? "opacity-100" : "opacity-0"
-            }`}
+          className={`absolute inset-0 z-40 bg-neutral-black/40 backdrop-blur-[2px] transition-opacity ${
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
         />
 
         <aside
-          className={`absolute left-0 top-0 flex h-full w-[88%] max-w-sm flex-col overflow-hidden bg-white px-4 py-4 shadow-xl transition-transform duration-300 z-50 ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-            }`}
+          className={`absolute left-0 top-0 z-50 flex h-full w-[86%] max-w-sm flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ${
+            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
         >
-          <div className="mb-4 flex items-center justify-between border-b border-neutral-20 pb-3">
+          <div className="flex items-center justify-between border-b border-neutral-7 px-4 py-3.5">
             <Image
               src="/logo.png"
               alt="Pet Spots Logo"
               width={110}
-              height={56}
-              className="h-auto w-24"
+              height={48}
+              className="h-8 w-auto object-contain"
             />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="rounded-md border border-neutral-20 p-2 text-neutral-3"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-7 text-neutral-3 transition hover:bg-neutral-9"
               aria-label="Đóng"
             >
-              <IoCloseOutline size={18} />
+              <IoCloseOutline size={20} />
             </button>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <div className="space-y-4">
-              <section className="rounded-2xl border border-neutral-10 bg-white p-3">
-                <div className="space-y-2">
-                  {staticLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block rounded-xl border border-neutral-10 px-3 py-2 text-sm font-medium text-neutral-2 transition hover:border-primary-1 hover:text-primary-1"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </section>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+            <div className="space-y-5">
+              <div>
+                <Link
+                  href="/category"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mb-2 block rounded-xl bg-neutral-9 px-3.5 py-2.5 text-sm font-semibold text-neutral-black transition hover:bg-neutral-8"
+                >
+                  Tất cả sản phẩm
+                </Link>
+              </div>
 
-              <section className="rounded-2xl border border-neutral-10 bg-white p-3">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-4">
+              <div>
+                <p className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-4">
                   Danh mục
                 </p>
 
-                <div className="space-y-2">
+                <div className="divide-y divide-neutral-8 rounded-xl border border-neutral-7">
                   {activeCategories.map((category) => {
                     const isOpen = mobileOpenCategorySlug === category.slug;
                     const localSubcategories = (category.subcategories ?? []).filter(
@@ -430,8 +497,8 @@ export default function Header({
                       : localSubcategories;
 
                     return (
-                      <div key={category._id} className="rounded-xl border border-neutral-10">
-                        <div className="flex items-center gap-2 px-3 py-2">
+                      <div key={category._id}>
+                        <div className="flex items-center gap-2 px-3.5 py-2.5">
                           <Link
                             href={`/category/${category.slug}`}
                             onClick={() => setMobileMenuOpen(false)}
@@ -446,20 +513,23 @@ export default function Header({
                                 prev === category.slug ? null : category.slug,
                               )
                             }
-                            className="rounded-md p-1.5 text-neutral-4 transition hover:bg-neutral-10 hover:text-primary-1"
-                            aria-label={isOpen ? `Thu gọn ${category.name}` : `Mở rộng ${category.name}`}
+                            className="rounded-lg p-1.5 text-neutral-4 transition hover:bg-neutral-9 hover:text-primary-1"
+                            aria-label={
+                              isOpen ? `Thu gọn ${category.name}` : `Mở rộng ${category.name}`
+                            }
                           >
                             <FaChevronDown
-                              size={12}
+                              size={11}
                               className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
                             />
                           </button>
                         </div>
 
                         {isOpen ? (
-                          <div className="border-t border-neutral-10 bg-neutral-10/40 px-3 py-2">
-                            {mobileLoadingCategorySlug === category.slug && !Array.isArray(loadedSubcategories) ? (
-                              <div className="py-1 text-sm text-neutral-4">Đang tải...</div>
+                          <div className="border-t border-neutral-8 bg-neutral-9 px-3.5 py-2">
+                            {mobileLoadingCategorySlug === category.slug &&
+                            !Array.isArray(loadedSubcategories) ? (
+                              <div className="py-1 text-xs text-neutral-4">Đang tải...</div>
                             ) : effectiveSubcategories.length > 0 ? (
                               <div className="grid gap-1">
                                 {effectiveSubcategories.map((subcategory) => (
@@ -467,14 +537,16 @@ export default function Header({
                                     key={subcategory._id}
                                     href={`/category/${category.slug}/${subcategory.slug}`}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-lg px-2 py-1.5 text-sm text-neutral-4 transition hover:bg-white hover:text-primary-1"
+                                    className="rounded-lg px-2 py-1.5 text-sm text-neutral-3 transition hover:bg-white hover:text-primary-1"
                                   >
                                     {subcategory.name}
                                   </Link>
                                 ))}
                               </div>
                             ) : (
-                              <div className="py-1 text-sm text-neutral-4">Không có danh mục con</div>
+                              <div className="py-1 text-xs text-neutral-4">
+                                Không có danh mục con
+                              </div>
                             )}
                           </div>
                         ) : null}
@@ -482,67 +554,82 @@ export default function Header({
                     );
                   })}
                 </div>
-              </section>
+              </div>
 
-              {brands && brands.length > 0 ? (
-                <section className="rounded-2xl border border-neutral-10 bg-white p-3">
+              {activeBrands.length > 0 ? (
+                <div>
                   <button
                     type="button"
                     onClick={() => setMobileOpenBrandPanel((prev) => !prev)}
-                    className="mb-3 flex w-full items-center justify-between text-left"
-                    aria-label={mobileOpenBrandPanel ? "Thu gọn thương hiệu" : "Mở rộng thương hiệu"}
+                    className="flex w-full items-center justify-between rounded-xl border border-neutral-7 px-3.5 py-2.5 text-left"
+                    aria-label={
+                      mobileOpenBrandPanel ? "Thu gọn thương hiệu" : "Mở rộng thương hiệu"
+                    }
                   >
-                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-4">
-                      Thương hiệu
-                    </span>
+                    <span className="text-sm font-medium text-neutral-1">Thương hiệu</span>
                     <FaChevronDown
-                      size={12}
-                      className={`text-neutral-4 transition-transform ${mobileOpenBrandPanel ? "rotate-180" : ""}`}
+                      size={11}
+                      className={`text-neutral-4 transition-transform ${
+                        mobileOpenBrandPanel ? "rotate-180" : ""
+                      }`}
                     />
                   </button>
 
                   {mobileOpenBrandPanel ? (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
                       {activeBrands.map((brand) => (
                         <Link
                           key={brand._id}
                           href={`/brands/${brand.slug}`}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-xl border border-neutral-10 px-3 py-2 text-center text-sm text-neutral-2 transition hover:border-primary-1 hover:text-primary-1"
+                          className="rounded-lg border border-neutral-7 px-3 py-2 text-center text-xs font-medium text-neutral-2 transition hover:border-primary-1 hover:text-primary-1"
                         >
                           {brand.name}
                         </Link>
                       ))}
                     </div>
                   ) : null}
-                </section>
+                </div>
               ) : null}
+
+              <div className="flex items-center gap-2 border-t border-neutral-8 pt-4">
+                {staticLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-xl border border-neutral-7 px-3 py-2 text-center text-xs font-medium text-neutral-2 transition hover:border-neutral-4"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
             </div>
 
-            <section className="mt-auto rounded-2xl border border-neutral-10 bg-neutral-10/60 p-3">
+            <div className="mt-auto border-t border-neutral-8 pt-4">
               <div className="grid grid-cols-2 gap-2">
                 {isLoggedIn ? (
                   <>
                     <Link
                       href="/userinfo"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-xl border border-neutral-20 bg-white px-3 py-2 text-sm text-neutral-2"
+                      className="rounded-xl border border-neutral-7 px-3 py-2.5 text-center text-xs font-semibold text-neutral-1 transition hover:bg-neutral-9"
                     >
-                      Thông tin cá nhân
+                      Tài khoản
                     </Link>
                     {isAdmin ? (
                       <Link
                         href="/admin/dashboard"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-xl border border-neutral-20 bg-white px-3 py-2 text-sm text-neutral-2"
+                        className="rounded-xl border border-primary-5 bg-primary-6 px-3 py-2.5 text-center text-xs font-semibold text-primary-1"
                       >
-                        Trang quản trị
+                        Quản trị
                       </Link>
                     ) : null}
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="rounded-xl border border-neutral-20 bg-white px-3 py-2 text-left text-sm text-neutral-2"
+                      className="col-span-2 rounded-xl border border-neutral-7 px-3 py-2.5 text-center text-xs font-medium text-neutral-3 transition hover:bg-neutral-9 hover:text-primary-1"
                     >
                       Đăng xuất
                     </button>
@@ -552,21 +639,21 @@ export default function Header({
                     <Link
                       href="/login"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-xl border border-neutral-20 bg-white px-3 py-2 text-sm font-medium text-neutral-2"
+                      className="rounded-xl bg-primary-1 px-3 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-primary-2"
                     >
                       Đăng nhập
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-xl border border-neutral-20 bg-white px-3 py-2 text-sm font-medium text-neutral-2"
+                      className="rounded-xl border border-neutral-7 px-3 py-2.5 text-center text-xs font-semibold text-neutral-1 transition hover:bg-neutral-9"
                     >
                       Đăng ký
                     </Link>
                   </>
                 )}
               </div>
-            </section>
+            </div>
           </div>
         </aside>
       </div>

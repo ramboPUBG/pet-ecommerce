@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Listbox } from "@headlessui/react";
 import { FaAngleDown } from "react-icons/fa";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { syncOpenCartPricing } from "@/features/customer/cart/servers";
 import { useToast } from "@/hooks";
@@ -164,44 +165,40 @@ export default function CartOrderSummary({
   };
 
   return (
-    <aside className="h-fit rounded-2xl border border-neutral-7 p-5">
-      <h2 className="mb-4 text-lg font-bold text-neutral-1">Tóm tắt đơn hàng</h2>
+    <aside className="h-fit rounded-2xl border border-neutral-7 bg-white p-5 sm:p-6 lg:sticky lg:top-36">
+      <h2 className="mb-4 text-base font-bold text-neutral-black">Tóm tắt đơn hàng</h2>
 
-      <div className="space-y-3 border-b border-neutral-7 pb-4 text-neutral-1">
-        <div className="flex items-center justify-between">
-          <span>Tiền sản phẩm</span>
-          <span className="font-semibold">{formatCurrency(totalPrice)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Phí vận chuyển</span>
-          <span className="font-semibold">{formatCurrency(shippingFee)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span>Giảm giá</span>
-          <span className="font-semibold text-primary-1">-{formatCurrency(discountValue)}</span>
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <label className="mb-2 block text-sm font-semibold text-neutral-1">Mã giảm giá</label>
+      {/* Coupon Picker */}
+      <div className="mb-5 border-b border-neutral-8 pb-5">
+        <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-neutral-4">
+          Mã giảm giá
+        </label>
         <Listbox value={selectedCouponCode} onChange={handleCouponChange}>
           <div className="relative">
-            <Listbox.Button className="flex w-full items-center justify-between rounded-lg border border-neutral-7 bg-white px-3 py-2 text-sm text-neutral-1 outline-none transition-colors data-focus:border-primary-1">
-              <span className={selectedCouponCode ? "text-neutral-1" : "text-neutral-4"}>
+            <Listbox.Button className="flex w-full items-center justify-between gap-2 rounded-xl border border-neutral-7 bg-neutral-9/70 px-3.5 py-2.5 text-left text-sm text-neutral-1 outline-none transition-colors data-focus:border-neutral-4 data-focus:bg-white">
+              <span
+                className={`truncate ${
+                  selectedCouponCode ? "font-medium text-neutral-black" : "text-neutral-4"
+                }`}
+              >
                 {selectedCouponCode
                   ? couponOptions.find((c) => c.code === selectedCouponCode)?.label
-                  : "Không áp dụng"}
+                  : "Chọn mã giảm giá..."}
               </span>
-              <FaAngleDown className="text-neutral-2" />
+              <FaAngleDown className="shrink-0 text-neutral-4" />
             </Listbox.Button>
 
-            <Listbox.Options className="absolute z-20 mt-2 max-h-60 w-full overflow-auto rounded-lg border border-neutral-20 bg-white py-1 shadow-lg outline-none">
+            <Listbox.Options className="absolute z-20 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-neutral-7 bg-white p-1 shadow-xl outline-none ring-1 ring-black/5">
               <Listbox.Option value="" className="cursor-pointer">
-                <div className="px-4 py-3 text-neutral-1 data-focus:bg-neutral-8">Không áp dụng</div>
+                <div className="rounded-lg px-3 py-2.5 text-sm text-neutral-3 data-focus:bg-neutral-9">
+                  Không áp dụng
+                </div>
               </Listbox.Option>
               {couponOptions.map((coupon) => (
                 <Listbox.Option key={coupon.code} value={coupon.code} className="cursor-pointer">
-                  <div className="px-4 py-3 text-neutral-1 data-focus:bg-neutral-8">{coupon.label}</div>
+                  <div className="rounded-lg px-3 py-2.5 text-sm text-neutral-1 data-focus:bg-neutral-9">
+                    {coupon.label}
+                  </div>
                 </Listbox.Option>
               ))}
             </Listbox.Options>
@@ -211,25 +208,60 @@ export default function CartOrderSummary({
           <p className="mt-2 text-xs text-neutral-4">Hiện chưa có mã giảm giá khả dụng.</p>
         ) : null}
         {selectedCoupon && !isCouponEligible && selectedCoupon.minOrderValue ? (
-          <p className="mt-2 text-xs text-primary-1">
-            Đơn tối thiểu để dùng mã này: {formatCurrency(selectedCoupon.minOrderValue)}
+          <p className="price-nums mt-2 text-xs font-medium text-primary-1">
+            Cần đơn tối thiểu {formatCurrency(selectedCoupon.minOrderValue)} để dùng mã này.
           </p>
         ) : null}
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-lg font-bold text-neutral-1">
-        <span>Tổng cộng</span>
-        <span>{formatCurrency(finalGrandTotal)}</span>
+      {/* Pricing Breakdown */}
+      <div className="space-y-3 border-b border-neutral-8 pb-4 text-sm text-neutral-2">
+        <div className="flex items-center justify-between">
+          <span className="text-neutral-4">Tạm tính</span>
+          <span className="price-nums font-semibold text-neutral-1">
+            {formatCurrency(totalPrice)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-neutral-4">Phí vận chuyển</span>
+          <span className="price-nums font-semibold text-neutral-1">
+            {shippingFee === 0 ? "Miễn phí" : formatCurrency(shippingFee)}
+          </span>
+        </div>
+        {discountValue > 0 ? (
+          <div className="flex items-center justify-between">
+            <span className="text-neutral-4">
+              Giảm giá {appliedCouponCode ? `(${appliedCouponCode})` : ""}
+            </span>
+            <span className="price-nums font-semibold text-primary-1">
+              -{formatCurrency(discountValue)}
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-4 flex items-baseline justify-between">
+        <span className="text-sm font-semibold text-neutral-1">Tổng cộng</span>
+        <span className="price-nums text-xl font-bold text-primary-1">
+          {formatCurrency(finalGrandTotal)}
+        </span>
       </div>
 
       <button
         type="button"
         onClick={handlePlaceOrder}
         disabled={!canGoToShipping}
-        className="mt-6 w-full rounded-xl bg-primary-1 py-3 font-semibold text-white transition-colors hover:bg-primary-2 disabled:cursor-not-allowed disabled:bg-neutral-7"
+        className="mt-5 w-full rounded-xl bg-primary-1 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-primary-2 disabled:cursor-not-allowed disabled:bg-neutral-6"
       >
-        Đặt hàng
+        Tiến hành đặt hàng →
       </button>
+
+      <Link
+        href="/category"
+        className="mt-3 block w-full rounded-xl border border-neutral-7 py-2.5 text-center text-xs font-semibold text-neutral-2 transition-colors hover:bg-neutral-9"
+      >
+        Tiếp tục mua sắm
+      </Link>
     </aside>
   );
 }

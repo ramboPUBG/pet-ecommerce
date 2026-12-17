@@ -25,10 +25,12 @@ export default async function CartShippingPage() {
         </div>
       </div>
 
-      <section className="container mx-auto px-4 pb-12">
+      <section className="container mx-auto px-4 pb-14">
         <CartProgress currentStep={2} />
 
-        <h1 className="mb-5 text-2xl font-bold uppercase text-neutral-1 sm:text-3xl">GIAO HÀNG</h1>
+        <h1 className="mb-6 text-2xl font-bold tracking-tight text-neutral-black sm:text-3xl">
+          Thông tin giao hàng
+        </h1>
 
         <CartShippingContent initialSavedAddresses={initialSavedAddresses} />
       </section>
