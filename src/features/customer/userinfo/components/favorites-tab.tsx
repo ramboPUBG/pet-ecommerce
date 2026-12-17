@@ -35,18 +35,18 @@ export default function FavoritesTab({ favorites }: FavoritesTabProps) {
       {favorites.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-neutral-7 py-16 text-neutral-5">
           <FaHeart size={40} className="text-neutral-20" />
-          <p className="text-base">Ban chua co san pham yeu thich nao.</p>
+          <p className="text-base">Bạn chưa có sản phẩm yêu thích nào.</p>
           <Link
-            href="/products"
+            href="/category"
             className="rounded-md bg-primary-1 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-2"
           >
-            Kham pha san pham
+            Khám phá sản phẩm
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {favorites.map((favorite) => (
-            <ProductCard key={favorite.id} product={toProductCardData(favorite)} />
+            <ProductCard key={favorite.id} product={toProductCardData(favorite)} initialFavorited />
           ))}
         </div>
       )}

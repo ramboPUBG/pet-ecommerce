@@ -55,15 +55,6 @@ interface CreateVnpayPaymentData {
   paymentUrl: string;
 }
 
-interface VerifyVnpayReturnData {
-  isPaid: boolean;
-  responseCode?: string;
-  orderId?: string;
-  transactionNo?: string;
-  amount?: number;
-  raw?: Record<string, unknown>;
-}
-
 export interface AvailableCoupon {
   code: string;
   discountType: "percent" | "fixed";
@@ -114,7 +105,7 @@ const normalizeCartItems = (rawItems: unknown): CartItem[] => {
 
     items.push({
       _id: productId,
-      name: item.name || item.product?.name || "San pham",
+      name: item.name || item.product?.name || "Sản phẩm",
       image: item.image || item.product?.image || "",
       slug: item.slug || item.product?.slug,
       price: Number(item.price ?? item.unitPrice ?? item.product?.price ?? 0),
@@ -188,32 +179,6 @@ const pickFirstString = (value: unknown): string => {
   }
 
   return toStringValue(value);
-};
-
-const normalizeVnpayQueryParams = (
-  params: Record<string, string | string[] | undefined>
-): Record<string, string> => {
-  const output: Record<string, string> = {};
-
-  for (const [key, rawValue] of Object.entries(params)) {
-    const value = pickFirstString(rawValue).trim();
-    if (!value) {
-      continue;
-    }
-    output[key] = value;
-  }
-
-  return output;
-};
-
-const resolveResponseData = (response: unknown): Record<string, unknown> => {
-  const value = (response as { data?: unknown })?.data;
-
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-
-  return {};
 };
 
 const normalizeCouponDiscountType = (value: unknown): "percent" | "fixed" | undefined => {

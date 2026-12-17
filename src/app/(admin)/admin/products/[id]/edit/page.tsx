@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = (await params) as { id: string };
 
   return {
-    title: `Chinh sua san pham ${id}`,
+    title: `Chỉnh sửa sản phẩm ${id}`,
   };
 }
 

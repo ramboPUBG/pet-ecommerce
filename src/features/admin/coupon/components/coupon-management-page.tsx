@@ -176,7 +176,7 @@ export default function CouponManagementPage({
           hasNextPage: false,
           hasPrevPage: page > 1,
         });
-        setFetchError(result.message || "Khong the tai danh sach coupon");
+        setFetchError(result.message || "Không thể tải danh sách mã giảm giá");
         setIsLoading(false);
         return;
       }
@@ -346,14 +346,14 @@ export default function CouponManagementPage({
     setIsSubmitting(false);
 
     if (!result.success) {
-      const message = result.message || "Khong the luu coupon";
+      const message = result.message || "Không thể lưu mã giảm giá";
       setFormError(message);
       showError(message);
       return;
     }
 
     showSuccess(
-      result.message || (editingCoupon ? "Cap nhat coupon thanh cong" : "Tao coupon thanh cong")
+      result.message || (editingCoupon ? "Cập nhật mã giảm giá thành công" : "Tạo mã giảm giá thành công")
     );
 
     closeForm();

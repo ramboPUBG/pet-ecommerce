@@ -130,7 +130,7 @@ export default function ChatbotPanel({
       const json = await res.json();
 
       if (!json?.success) {
-        throw new Error(json?.message || "Khong the lay phan hoi chatbot");
+        throw new Error(json?.message || "Không thể lấy phản hồi chatbot");
       }
 
       const data = json?.data || {};
@@ -173,7 +173,7 @@ export default function ChatbotPanel({
             type="button"
             onClick={onClose}
             className="rounded-md p-1 text-neutral-4 transition hover:bg-neutral-10"
-            aria-label="Thu nho chatbot"
+            aria-label="Thu nhỏ chatbot"
           >
             <FiMinimize2 size={14} />
           </button>
@@ -181,7 +181,7 @@ export default function ChatbotPanel({
             type="button"
             onClick={onClose}
             className="rounded-md p-1 text-neutral-4 transition hover:bg-neutral-10"
-            aria-label="Dong chatbot"
+            aria-label="Đóng chatbot"
           >
             <FiX size={14} />
           </button>

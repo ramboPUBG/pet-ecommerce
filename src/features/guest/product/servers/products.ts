@@ -145,7 +145,7 @@ export const getDiscountProgramProducts = async (): Promise<DiscountProgramSecti
   }
 
   return {
-    name: program?.name?.trim() || "CHUONG TRINH GIAM GIA",
+    name: program?.name?.trim() || "CHƯƠNG TRÌNH GIẢM GIÁ",
     startDate: program?.startDate,
     endDate: program?.endDate,
     products,

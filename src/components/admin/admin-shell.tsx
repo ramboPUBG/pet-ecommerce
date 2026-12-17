@@ -64,6 +64,26 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+interface AdminNotificationItem {
+  orderId: string;
+  customerName: string;
+  createdAt: Date;
+  isRead: boolean;
+}
+
+interface StoredNotificationItem {
+  orderId: string;
+  customerName: string;
+  createdAt: string | Date;
+  isRead: boolean;
+}
+
+interface NewOrderSocketPayload {
+  orderId: string;
+  arrivalName?: string;
+  createdAt?: string | number | Date;
+}
+
 export default function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -73,12 +93,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const router = useRouter();
   const { showSuccess } = useToast();
 
-  const [notifications, setNotifications] = useState<Array<{
-    orderId: string;
-    customerName: string;
-    createdAt: Date;
-    isRead: boolean;
-  }>>([]);
+  const [notifications, setNotifications] = useState<AdminNotificationItem[]>([]);
   const [isNotificationDropdownOpen, setIsNotificationDropdownOpen] = useState(false);
 
   // Load notifications from local storage on mount
@@ -87,9 +102,9 @@ export default function AdminShell({ children }: AdminShellProps) {
     const stored = window.localStorage.getItem("admin:notifications");
     if (stored) {
       try {
-        const parsed = JSON.parse(stored);
+        const parsed = JSON.parse(stored) as StoredNotificationItem[];
         setNotifications(
-          parsed.map((n: any) => ({
+          parsed.map((n) => ({
             ...n,
             createdAt: new Date(n.createdAt),
           }))
@@ -109,12 +124,12 @@ export default function AdminShell({ children }: AdminShellProps) {
 
   // Socket setup
   useEffect(() => {
-    const API_BASE = process.env.NEXT_PUBLIC_PET_ECOMMERCE_API || "http://localhost:3000";
+    const API_BASE = process.env.NEXT_PUBLIC_PET_ECOMMERCE_API || "http://localhost:9000";
     const socket = io(API_BASE, {
       transports: ["websocket"],
     });
 
-    socket.on("new_order", (data: any) => {
+    socket.on("new_order", (data: NewOrderSocketPayload) => {
       console.log("[AdminShell] Received new_order:", data);
 
 
@@ -139,7 +154,7 @@ export default function AdminShell({ children }: AdminShellProps) {
     };
   }, [showSuccess]);
 
-  const handleNotificationClick = (item: any) => {
+  const handleNotificationClick = (item: AdminNotificationItem) => {
     // Mark as read
     setNotifications((prev) =>
       prev.map((n) => (n.orderId === item.orderId ? { ...n, isRead: true } : n))
@@ -200,7 +215,7 @@ export default function AdminShell({ children }: AdminShellProps) {
           >
             <Image
               src="/logo.png"
-              alt="ODeli Admin"
+              alt="Pet Spots Admin"
               width={100}
               height={50}
               className={`h-auto transition-all ${isSidebarCollapsed ? "w-9 lg:w-9" : "w-24 lg:w-24"

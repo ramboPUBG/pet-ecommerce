@@ -144,19 +144,19 @@ function ActionCell({ coupon, onCouponDeleted, onCouponEdit }: ActionCellProps) 
 
   const handleDelete = () => {
     const couponCode = coupon.code || coupon.id;
-    if (!window.confirm(`Ban co chac muon xoa coupon ${couponCode}?`)) {
+    if (!window.confirm(`Bạn có chắc muốn xóa mã giảm giá ${couponCode}?`)) {
       return;
     }
 
     startTransition(async () => {
       const result = await deleteAdminCoupon(coupon.id);
       if (result.success) {
-        showSuccess(result.message || "Xoa coupon thanh cong");
+        showSuccess(result.message || "Xóa mã giảm giá thành công");
         onCouponDeleted?.(coupon.id);
         return;
       }
 
-      const message = result.message || "Xoa coupon that bai";
+      const message = result.message || "Xóa mã giảm giá thất bại";
       setDeleteError(message);
       showError(message);
       setTimeout(() => setDeleteError(""), 3000);
@@ -409,7 +409,7 @@ export default function AdminCouponsTable({
                   colSpan={table.getAllLeafColumns().length}
                   className="px-4 py-8 text-center text-sm text-neutral-4"
                 >
-                  Chua co coupon nao.
+                  Chưa có mã giảm giá nào.
                 </td>
               </tr>
             )}

@@ -68,7 +68,7 @@ export default function AdminUsersPage({
           hasNextPage: false,
           hasPrevPage: page > 1,
         });
-        setFetchError(result.message || "Khong the tai danh sach nguoi dung");
+        setFetchError(result.message || "Không thể tải danh sách người dùng");
         setIsLoading(false);
         return;
       }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SafeImage from "@/components/safe-image";
 import Link from "next/link";
 import { IoCloseOutline } from "react-icons/io5";
 import type { CartItem } from "@/store";
@@ -30,7 +30,7 @@ export default function CartItemsTable({
           <div key={item._id} className="px-4 py-4 md:px-6 md:py-5">
             <div className="flex gap-3 md:hidden">
               <div className="relative h-18 w-18 shrink-0 overflow-hidden rounded-lg bg-neutral-10">
-                <Image src={item.image} alt={item.name} fill className="object-contain p-1" />
+                <SafeImage src={item.image} alt={item.name} fill className="object-contain p-1" />
               </div>
 
               <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export default function CartItemsTable({
             <div className="hidden grid-cols-[1fr_180px_140px_70px] items-center gap-0 md:grid">
               <div className="flex items-center gap-4">
                 <div className="relative h-25 w-25 shrink-0 overflow-hidden rounded-lg bg-neutral-10">
-                  <Image src={item.image} alt={item.name} fill className="object-contain p-1" />
+                  <SafeImage src={item.image} alt={item.name} fill className="object-contain p-1" />
                 </div>
                 <div>
                   <Link

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/components/safe-image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IoCloseOutline, IoSearchOutline } from "react-icons/io5";
@@ -186,7 +186,7 @@ export default function SearchDropdown({ onClose }: SearchDropdownProps) {
                   onMouseEnter={() => setActiveIndex(idx)}
                 >
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-neutral-10 bg-neutral-10">
-                    <Image
+                    <SafeImage
                       src={item.image}
                       alt={item.name}
                       fill

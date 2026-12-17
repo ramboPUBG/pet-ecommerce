@@ -441,7 +441,8 @@ export default function DiscountProgramManagementPage({
     setReloadToken((prev) => prev + 1);
   };
 
-  const formProductIds = watch("productIds") || [];
+  const watchedProductIds = watch("productIds");
+  const formProductIds = useMemo(() => watchedProductIds ?? [], [watchedProductIds]);
 
   const selectedProducts = useMemo(() => {
     const selectedIds = new Set(formProductIds);

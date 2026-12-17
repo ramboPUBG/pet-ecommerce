@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { changeUserPassword } from "@/integrations/firebase";
 import { useToast } from "@/hooks";
@@ -22,7 +22,7 @@ function PasswordField({
   label: string;
   show: boolean;
   onToggle: () => void;
-  registration: any;
+  registration: UseFormRegisterReturn;
   error?: string;
 }) {
   return (
@@ -69,16 +69,17 @@ export default function ChangePasswordTab() {
       await changeUserPassword(values.current.trim(), values.next.trim());
       showSuccess("Đổi mật khẩu thành công!");
       reset();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Lỗi đổi mật khẩu:", error);
-      const errorCode = error?.code || "";
+      const authError = error as { code?: string; message?: string };
+      const errorCode = authError?.code || "";
 
       if (errorCode === "auth/wrong-password" || errorCode === "auth/invalid-credential") {
         showError("Mật khẩu hiện tại không chính xác.");
       } else if (errorCode === "auth/weak-password") {
         showError("Mật khẩu mới quá yếu. Mật khẩu phải có ít nhất 6 ký tự.");
       } else {
-        showError(error?.message || "Đổi mật khẩu thất bại. Vui lòng thử lại.");
+        showError(authError?.message || "Đổi mật khẩu thất bại. Vui lòng thử lại.");
       }
     } finally {
       setLoading(false);

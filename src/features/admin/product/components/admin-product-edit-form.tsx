@@ -150,7 +150,7 @@ export default function AdminProductEditForm({
 }: AdminProductEditFormProps) {
   console.log("product for edit form", product);
   const [isOpen, setIsOpen] = useState(false);
-  const [formError, setFormError] = useState("");
+  const [formError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [brands, setBrands] = useState<BrandOption[]>([]);
   const [subCategories, setSubCategories] = useState<SubCategoryOption[]>([]);
@@ -649,7 +649,7 @@ export default function AdminProductEditForm({
                 <option value="">Chọn thương hiệu</option>
                 {!hasBrandOption && formBrandId ? (
                   <option value={formBrandId}>
-                    {product.brand?.name || "Thuong hieu hien tai"}
+                    {product.brand?.name || "Thương hiệu hiện tại"}
                   </option>
                 ) : null}
                 {brands.map((brand) => (
@@ -675,7 +675,7 @@ export default function AdminProductEditForm({
                 <option value="">Chọn danh mục con</option>
                 {!hasSubCategoryOption && formSubCategoryId ? (
                   <option value={formSubCategoryId}>
-                    {product.subCategory?.name || "Danh muc hien tai"}
+                    {product.subCategory?.name || "Danh mục hiện tại"}
                   </option>
                 ) : null}
                 {subCategories.map((subCategory) => (

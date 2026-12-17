@@ -6,7 +6,7 @@ import { ProgressBar, CartSync } from "@/components";
 
 const primaryFont = Josefin_Sans({
   variable: "--font-josefin-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
 });
 
 export const metadata: Metadata = {

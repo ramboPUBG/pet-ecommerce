@@ -18,7 +18,7 @@ export default function ProductSection({
   title = "CÓ PHẢI BẠN ĐANG TÌM ...",
   countdownTo,
   products = [],
-  viewAllHref = "/products",
+  viewAllHref = "/category",
 }: ProductSectionProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
@@ -77,7 +77,7 @@ export default function ProductSection({
                   {String(countdownParts.seconds).padStart(2, "0")}
                 </span>
                 {countdownParts.isEnded ? (
-                  <span className="ml-1 text-xs font-semibold text-primary-1">Da ket thuc</span>
+                  <span className="ml-1 text-xs font-semibold text-primary-1">Đã kết thúc</span>
                 ) : null}
               </div>
             ) : null}

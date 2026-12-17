@@ -49,7 +49,7 @@ export default function CartShippingContent({
     (state) => state.setShippingData,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [savedAddresses, setSavedAddresses] = useState<UserAddress[]>(
+  const [savedAddresses] = useState<UserAddress[]>(
     initialSavedAddresses,
   );
   const [provinces, setProvinces] = useState<LocationOption[]>([]);
@@ -97,19 +97,6 @@ export default function CartShippingContent({
     }
 
     applySavedAddress(selectedAddress);
-  };
-
-  const handleAddressCreated = (newAddress: UserAddress) => {
-    setSavedAddresses((prev) => {
-      if (newAddress.isDefault) {
-        const normalized = prev.map((item) => ({ ...item, isDefault: false }));
-        return [newAddress, ...normalized];
-      }
-
-      return [newAddress, ...prev];
-    });
-
-    applySavedAddress(newAddress);
   };
 
   useEffect(() => {
@@ -197,7 +184,7 @@ export default function CartShippingContent({
     setWardQuery("");
   };
 
-  const handleWardChange = (wardId: string) => {
+  const handleWardChange = () => {
     setWardQuery("");
   };
 
@@ -413,7 +400,7 @@ export default function CartShippingContent({
                   <Listbox
                     value={selectedWardId}
                     onChange={(wardId) => {
-                      handleWardChange(wardId);
+                      handleWardChange();
                       const name = wards.find((w) => w.id === wardId)?.name || "";
                       field.onChange(name);
                     }}

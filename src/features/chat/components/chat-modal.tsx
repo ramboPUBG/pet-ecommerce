@@ -5,7 +5,6 @@ import { io, type Socket } from "socket.io-client";
 import { FiImage, FiMinimize2, FiUser, FiX } from "react-icons/fi";
 import { BsFillSendFill } from "react-icons/bs";
 import { uploadChatImageToCloudinary } from "@/integrations/cloudinary";
-import Image from "next/image";
 
 type ChatMessage = {
   _id: string;
@@ -198,11 +197,11 @@ export default function ChatModal({
           }
         } else {
           setMessages([]);
-          setErrorMessage(json?.message || "Khong the tai lich su chat");
+          setErrorMessage(json?.message || "Không thể tải lịch sử chat");
         }
       } catch {
         setMessages([]);
-        setErrorMessage("Khong the tai lich su chat");
+        setErrorMessage("Không thể tải lịch sử chat");
       } finally {
         setLoading(false);
       }
@@ -317,7 +316,7 @@ export default function ChatModal({
         }
       } catch (error) {
         const messageText =
-          error instanceof Error ? error.message : "Khong the gui hinh anh";
+          error instanceof Error ? error.message : "Không thể gửi hình ảnh";
         setErrorMessage(messageText);
       } finally {
         setIsUploadingImage(false);
@@ -413,14 +412,14 @@ export default function ChatModal({
           <span
             className={`h-2.5 w-2.5 rounded-full ${isConnected ? "bg-emerald-500" : "bg-neutral-30"
               }`}
-            title={isConnected ? "Dang ket noi" : "Mat ket noi"}
+            title={isConnected ? "Đang kết nối" : "Mất kết nối"}
           />
           {!isEmbedded && (
             <button
               type="button"
               onClick={onClose}
               className="rounded-md p-1 text-neutral-4 transition hover:bg-neutral-10"
-              aria-label="Thu nho chat nhan vien"
+              aria-label="Thu nhỏ chat nhân viên"
             >
               <FiMinimize2 size={14} />
             </button>
@@ -429,7 +428,7 @@ export default function ChatModal({
             type="button"
             onClick={onClose}
             className="rounded-md p-1 text-neutral-4 transition hover:bg-neutral-10"
-            aria-label="Dong chat nhan vien"
+            aria-label="Đóng chat nhân viên"
           >
             <FiX size={14} />
           </button>

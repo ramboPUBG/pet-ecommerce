@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SafeImage from "@/components/safe-image";
 import Link from "next/link";
 import { useState } from "react";
 import { FaShoppingCart } from "react-icons/fa";
@@ -8,7 +8,7 @@ import { useCartStore } from "@/store";
 import { useToast } from "@/hooks";
 import { IoMdHeart, IoMdHeartEmpty } from "react-icons/io";
 import { syncOpenCartItem } from "@/features/customer/cart/servers";
-import { addFavoriteProduct } from "@/features/customer/userinfo/servers";
+import { addFavoriteProduct, removeFavoriteProduct } from "@/features/customer/userinfo/servers";
 import { trackProductActivity } from "../servers";
 
 export interface Product {
@@ -24,6 +24,7 @@ export interface Product {
 
 interface ProductCardProps {
   product: Product;
+  initialFavorited?: boolean;
 }
 
 const getCookie = (name: string): string => {
@@ -34,11 +35,11 @@ const getCookie = (name: string): string => {
   return "";
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, initialFavorited = false }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
   const { showSuccess, showWarning } = useToast();
   const [isAddingFavorite, setIsAddingFavorite] = useState(false);
-  const [isFavorited, setIsFavorited] = useState(false);
+  const [isFavorited, setIsFavorited] = useState(initialFavorited);
 
   const formattedPrice = product.price.toLocaleString("vi-VN") + "₫";
   const formattedOriginalPrice =
@@ -97,13 +98,22 @@ export default function ProductCard({ product }: ProductCardProps) {
 
     setIsAddingFavorite(true);
 
-    const result = await addFavoriteProduct(product._id);
-
-    if (result.success) {
-      setIsFavorited(true);
-      showSuccess("Đã thêm vào danh sách yêu thích");
+    if (isFavorited) {
+      const result = await removeFavoriteProduct(product._id);
+      if (result.success) {
+        setIsFavorited(false);
+        showSuccess("Đã bỏ khỏi danh sách yêu thích");
+      } else {
+        showWarning("Không thể bỏ sản phẩm yêu thích");
+      }
     } else {
-      showWarning("Không thể thêm vào danh sách yêu thích");
+      const result = await addFavoriteProduct(product._id);
+      if (result.success) {
+        setIsFavorited(true);
+        showSuccess("Đã thêm vào danh sách yêu thích");
+      } else {
+        showWarning("Không thể thêm vào danh sách yêu thích");
+      }
     }
 
     setIsAddingFavorite(false);
@@ -121,7 +131,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         {/* Image */}
         <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-neutral-10">
-          <Image
+          <SafeImage
             src={product.image}
             alt={product.name}
             fill

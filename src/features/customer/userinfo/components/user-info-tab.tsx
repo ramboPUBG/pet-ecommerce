@@ -94,13 +94,13 @@ export default function UserInfoTab({ userInfo }: { userInfo: UserInfo }) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showError("Vui long chon file anh hop le");
+      showError("Vui lòng chọn file ảnh hợp lệ");
       event.target.value = "";
       return;
     }
 
     if (file.size > 3 * 1024 * 1024) {
-      showError("Anh dai dien phai nho hon 3MB");
+      showError("Ảnh đại diện phải nhỏ hơn 3MB");
       event.target.value = "";
       return;
     }

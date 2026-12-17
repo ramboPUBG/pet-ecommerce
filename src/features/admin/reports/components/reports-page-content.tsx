@@ -9,7 +9,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -182,26 +181,22 @@ export default function ReportsPageContent({
   const showCustomers = resolvedView === "customers" || resolvedView === "overview";
   const header = viewConfig[resolvedView];
 
-  const revenueSeries = data.revenue.series[selectedSeries] || [];
-  const chartData = useMemo(
-    () =>
-      revenueSeries.map((item) => ({
-        label: formatDateLabel(item.date),
-        revenue: item.revenue,
-        orders: item.orders,
-      })),
-    [revenueSeries]
-  );
+  const chartData = useMemo(() => {
+    const revenueSeries = data.revenue.series[selectedSeries] || [];
+    return revenueSeries.map((item) => ({
+      label: formatDateLabel(item.date),
+      revenue: item.revenue,
+      orders: item.orders,
+    }));
+  }, [data.revenue.series, selectedSeries]);
 
-  const orderSeries = data.revenue.series[selectedOrderSeries] || [];
-  const orderChartData = useMemo(
-    () =>
-      orderSeries.map((item) => ({
-        label: formatDateLabel(item.date),
-        orders: item.orders,
-      })),
-    [orderSeries]
-  );
+  const orderChartData = useMemo(() => {
+    const orderSeries = data.revenue.series[selectedOrderSeries] || [];
+    return orderSeries.map((item) => ({
+      label: formatDateLabel(item.date),
+      orders: item.orders,
+    }));
+  }, [data.revenue.series, selectedOrderSeries]);
 
   const customerChartData = useMemo(
     () =>

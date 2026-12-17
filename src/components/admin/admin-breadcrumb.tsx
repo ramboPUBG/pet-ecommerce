@@ -15,11 +15,15 @@ const routeLabelMap: Record<string, string> = {
   order: "Đơn hàng",
   user: "Người dùng",
   coupons: "Mã giảm giá",
+  "discount-program": "Chương trình giảm giá",
+  chat: "Hỗ trợ chat",
   reports: "Thống kê",
   revenue: "Doanh thu",
   orders: "Đơn hàng",
   products: "Sản phẩm",
   customers: "Khách hàng",
+  new: "Thêm mới",
+  edit: "Chỉnh sửa",
 };
 
 const toTitleCase = (value: string) =>
@@ -40,6 +44,10 @@ const getSegmentLabel = (segment: string, previousSegment?: string) => {
 
   if (previousSegment === "user") {
     return "Chi tiết người dùng";
+  }
+
+  if (previousSegment === "products") {
+    return "Chi tiết sản phẩm";
   }
 
   return toTitleCase(segment);

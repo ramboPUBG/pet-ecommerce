@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { sendPasswordReset } from "@/features/guest/login/servers/login";
@@ -84,6 +85,13 @@ export default function ForgotPasswordForm() {
         >
           {loading ? "Đang gửi..." : success ? "Đã gửi" : "Gửi email khôi phục"}
         </button>
+
+        <div className="mt-2 text-center text-sm text-gray-600">
+          Nhớ mật khẩu rồi?{" "}
+          <Link href="/login" className="font-medium text-red-600 hover:underline">
+            Quay lại đăng nhập
+          </Link>
+        </div>
       </form>
     </div>
   );

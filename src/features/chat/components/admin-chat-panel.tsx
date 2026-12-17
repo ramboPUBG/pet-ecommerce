@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { getNameInitials } from "@/features/admin/order/utils/order-display";
 import ChatModal from "./chat-modal";
@@ -14,7 +14,21 @@ type ConversationSummary = {
   lastSenderId: string | null;
   lastSenderName: string | null;
   customerName?: string | null;
+  customerPhotoURL?: string | null;
+  photoURL?: string | null;
+  avatarUrl?: string | null;
+  avatar?: string | null;
   unreadCount: number | null;
+};
+
+type AdminSocketMessage = {
+  conversationId: string;
+  message: string | null;
+  messageType: "text" | "image" | null;
+  imageUrl: string | null;
+  createdAt: string | null;
+  senderId: string | null;
+  senderName: string | null;
 };
 
 type ChatMessage = {
@@ -64,12 +78,12 @@ export default function AdminChatPanel({
           setConversations(Array.isArray(json.data) ? json.data : []);
         } else {
           setConversations([]);
-          setErrorMessage(json?.message || "Khong the tai danh sach chat");
+          setErrorMessage(json?.message || "Không thể tải danh sách chat");
         }
       } catch {
         if (!isMounted) return;
         setConversations([]);
-        setErrorMessage("Khong the tai danh sach chat");
+        setErrorMessage("Không thể tải danh sách chat");
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -80,9 +94,9 @@ export default function AdminChatPanel({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [currentUserId]);
 
-  const markAsRead = async (conversationId: string) => {
+  const markAsRead = useCallback(async (conversationId: string) => {
     if (!currentUserId || !conversationId) return;
     try {
       await fetch(`${API_BASE}/chat/conversations/${conversationId}/read`, {
@@ -95,19 +109,19 @@ export default function AdminChatPanel({
     } catch (error) {
       console.error("Failed to mark messages as read:", error);
     }
-  };
+  }, [currentUserId]);
 
   useEffect(() => {
     if (activeConversationId) {
       void markAsRead(activeConversationId);
     }
-  }, [activeConversationId]);
+  }, [activeConversationId, markAsRead]);
 
   useEffect(() => {
     socket.connect();
     socket.emit("join_conversation", { conversationId: "admin" });
 
-    const onNewMessageAdmin = (msg: any) => {
+    const onNewMessageAdmin = (msg: AdminSocketMessage) => {
       const isMessageFromCustomer = msg.senderId !== currentUserId;
       const isCurrentlyActive = msg.conversationId === activeConversationId;
 
@@ -160,7 +174,7 @@ export default function AdminChatPanel({
       socket.off("new_message_admin", onNewMessageAdmin);
       socket.disconnect();
     };
-  }, [socket, currentUserId, activeConversationId]);
+  }, [socket, currentUserId, activeConversationId, markAsRead]);
 
   useEffect(() => {
     if (activeConversationId || conversations.length === 0) return;
@@ -294,7 +308,7 @@ export default function AdminChatPanel({
           ) : null}
 
           {!isLoading && conversations.length === 0 ? (
-            <p className="px-1 text-sm text-neutral-4">Chua co cuoc hoi thoai nao.</p>
+            <p className="px-1 text-sm text-neutral-4">Chưa có cuộc hội thoại nào.</p>
           ) : null}
 
           {conversations.map((conversation) => {
@@ -320,10 +334,10 @@ export default function AdminChatPanel({
                 <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-10">
                   {(() => {
                     const avatarUrl =
-                      (conversation as any).customerPhotoURL ||
-                      (conversation as any).photoURL ||
-                      (conversation as any).avatarUrl ||
-                      (conversation as any).avatar || "";
+                      conversation.customerPhotoURL ||
+                      conversation.photoURL ||
+                      conversation.avatarUrl ||
+                      conversation.avatar || "";
                     const title = getConversationTitle(conversation) || conversation.conversationId;
 
                     if (avatarUrl && String(avatarUrl).trim()) {
@@ -356,7 +370,7 @@ export default function AdminChatPanel({
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
                     <p className="truncate text-xs text-neutral-4">
-                      {lastLabel || "Chua co tin nhan"}
+                      {lastLabel || "Chưa có tin nhắn"}
                     </p>
                     {conversation.unreadCount ? (
                       <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-primary-1 px-2 py-0.5 text-[11px] font-semibold text-white">

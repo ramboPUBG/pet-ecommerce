@@ -17,9 +17,11 @@ if (apiKey) headers["x-client-key"] = apiKey;
 if (apiSecret) headers["x-client-secret"] = apiSecret;
 
 export const storeClient = axios.create({
-  baseURL: getServerVariables("NEXT_PUBLIC_PET_ECOMMERCE_API") || "http://localhost:3000/api",
+  baseURL: getServerVariables("NEXT_PUBLIC_PET_ECOMMERCE_API") || "http://localhost:9000",
   headers,
 });
+
+const isSuccessStatus = (status: number): boolean => status >= 200 && status < 300;
 
 export const get = async (
   url: string,
@@ -33,7 +35,7 @@ export const get = async (
       url,
       params,
     });
-    if (res.status === 200) {
+    if (isSuccessStatus(res.status)) {
       return res.data;
     } else {
       console.log("Failed to fetch data from store", res.data);
@@ -69,7 +71,7 @@ export const post = async (
       url,
       data,
     });
-    if (res.status === 200) {
+    if (isSuccessStatus(res.status)) {
       return res.data;
     } else {
       if (onError) {
@@ -105,7 +107,7 @@ export const put = async (
       url,
       data,
     });
-    if (res.status === 200) {
+    if (isSuccessStatus(res.status)) {
       return res.data;
     } else {
       if (onError) {
@@ -139,7 +141,7 @@ export const del = async (
       url,
       data,
     });
-    if (res.status === 200) {
+    if (isSuccessStatus(res.status)) {
       return res.data;
     } else {
       if (onError) {
@@ -173,7 +175,7 @@ export const patch = async (
       url,
       data,
     });
-    if (res.status === 200) {
+    if (isSuccessStatus(res.status)) {
       return res.data;
     } else {
       if (onError) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiMessageCircle, FiUser } from "react-icons/fi";
+import { FiUser } from "react-icons/fi";
 import { ChatModal, ChatbotPanel } from "@/features/chat";
 import { RiRobot2Fill } from "react-icons/ri";
 

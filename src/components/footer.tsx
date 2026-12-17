@@ -12,7 +12,7 @@ export default function Footer() {
             <div className="flex items-center mb-4">
               <Image 
                 src="/logo.png" 
-                alt="ODeli Logo" 
+                alt="Pet Spots Logo" 
                 width={120} 
                 height={80}
                 className="object-contain"
@@ -81,15 +81,33 @@ export default function Footer() {
 
           {/* Social Media Icons */}
           <div className="flex items-center gap-4">
-            <Link href="#" className="text-neutral-black hover:text-primary-1 transition-colors">
+            <a
+              href="https://www.facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook Pet Spots"
+              className="text-neutral-black hover:text-primary-1 transition-colors"
+            >
               <FaFacebook size={20} />
-            </Link>
-            <Link href="#" className="text-neutral-black hover:text-primary-1 transition-colors">
+            </a>
+            <a
+              href="https://www.linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Pet Spots"
+              className="text-neutral-black hover:text-primary-1 transition-colors"
+            >
               <FaLinkedin size={20} />
-            </Link>
-            <Link href="#" className="text-neutral-black hover:text-primary-1 transition-colors">
+            </a>
+            <a
+              href="https://www.youtube.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube Pet Spots"
+              className="text-neutral-black hover:text-primary-1 transition-colors"
+            >
               <FaYoutube size={20} />
-            </Link>
+            </a>
           </div>
         </div>
       </div>

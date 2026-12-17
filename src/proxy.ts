@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const userId = request.cookies.get("userId")?.value;
 
   if (!userId) {
@@ -12,7 +12,7 @@ export function middleware(request: NextRequest) {
 
     // Create response and set cookie
     const response = NextResponse.next();
-    
+
     // Set the cookie on response so it is saved in browser
     response.cookies.set("userId", guestId, {
       path: "/",
@@ -21,7 +21,7 @@ export function middleware(request: NextRequest) {
 
     // Also set the cookie on request headers so Server Components rendering this request see it immediately
     request.cookies.set("userId", guestId);
-    
+
     return response;
   }
 

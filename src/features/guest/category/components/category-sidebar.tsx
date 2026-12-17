@@ -85,7 +85,7 @@ export default function CategorySidebar({
                     type="button"
                     onClick={() => setOpenCategorySlug((prev) => (prev === item.slug ? "" : item.slug))}
                     className="ml-2"
-                    aria-label={isOpen ? "Thu nho danh muc" : "Mo rong danh muc"}
+                    aria-label={isOpen ? "Thu nhỏ danh mục" : "Mở rộng danh mục"}
                   >
                     {isOpen ? <FaChevronDown size={12} /> : <FaChevronRight size={12} />}
                   </button>

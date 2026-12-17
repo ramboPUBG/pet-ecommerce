@@ -155,18 +155,29 @@ export default function Header({
       <div className="hidden bg-secondary-2 px-4 py-2 md:block">
         <div className="container mx-auto flex items-center gap-3 text-xs sm:text-sm">
           <div className="hidden items-center gap-2 text-neutral-black md:flex">
-            <span>Chăm sóc khách hàng</span>
+            <Link href="/contact" className="transition-colors hover:text-primary-1">
+              Chăm sóc khách hàng
+            </Link>
             <span>-</span>
-            <span>Kiểm tra đơn hàng</span>
+            <Link href="/userinfo" className="transition-colors hover:text-primary-1">
+              Kiểm tra đơn hàng
+            </Link>
             <span>-</span>
-            <span>Hợp tác cùng Pet Spots</span>
+            <Link href="/about" className="transition-colors hover:text-primary-1">
+              Hợp tác cùng Pet Spots
+            </Link>
             <span>-</span>
-            <span>Đặt hàng nhanh 0909090909</span>
+            <a href="tel:0909090909" className="transition-colors hover:text-primary-1">
+              Đặt hàng nhanh 0909090909
+            </a>
           </div>
 
-          <span className="line-clamp-1 text-neutral-black md:hidden">
+          <a
+            href="tel:0909090909"
+            className="line-clamp-1 text-neutral-black transition-colors hover:text-primary-1 md:hidden"
+          >
             Đặt hàng nhanh 0909090909
-          </span>
+          </a>
 
           <div className="relative ml-auto">
             <button
@@ -261,7 +272,7 @@ export default function Header({
             <Link href="/" className="shrink-0" onClick={handleCloseOverlays}>
               <Image
                 src="/logo.png"
-                alt="ODeli Logo"
+                alt="Pet Spots Logo"
                 width={120}
                 height={80}
                 className="h-auto w-24 object-contain sm:w-28"
@@ -369,7 +380,7 @@ export default function Header({
           <div className="mb-4 flex items-center justify-between border-b border-neutral-20 pb-3">
             <Image
               src="/logo.png"
-              alt="ODeli Logo"
+              alt="Pet Spots Logo"
               width={110}
               height={56}
               className="h-auto w-24"

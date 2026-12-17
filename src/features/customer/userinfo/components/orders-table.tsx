@@ -7,7 +7,7 @@ import {
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
-import type { Order, OrderItem } from "@/types/order";
+import type { Order } from "@/types/order";
 
 const formatCurrency = (value?: number) =>
   typeof value === "number" ? `${value.toLocaleString("vi-VN")} đ` : "--";

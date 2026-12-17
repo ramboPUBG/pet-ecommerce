@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import Image from 'next/image';
+import SafeImage from '@/components/safe-image';
 import Link from 'next/link';
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
 import { FaShoppingCart, FaStar, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
@@ -11,7 +10,7 @@ import { IoMdHeart, IoMdHeartEmpty } from 'react-icons/io';
 import { useCartStore } from '@/store';
 import { useToast } from '@/hooks';
 import { syncOpenCartItem } from '@/features/customer/cart/servers';
-import { addFavoriteProduct } from '@/features/customer/userinfo/servers';
+import { addFavoriteProduct, removeFavoriteProduct } from '@/features/customer/userinfo/servers';
 import {
   CommentForm,
   CommentList,
@@ -445,7 +444,7 @@ export default function ProductDetailPage({
     }
   };
 
-  const handleAddToFavorite = async () => {
+  const handleToggleFavorite = async () => {
     if (!isLoggedIn) {
       showWarning('Vui lòng đăng nhập để thêm vào yêu thích');
       return;
@@ -457,13 +456,22 @@ export default function ProductDetailPage({
 
     setIsAddingFavorite(true);
 
-    const result = await addFavoriteProduct(product._id);
-
-    if (result.success) {
-      setIsFavorited(true);
-      showSuccess(result.message || 'Đã thêm sản phẩm vào danh sách yêu thích');
+    if (isFavorited) {
+      const result = await removeFavoriteProduct(product._id);
+      if (result.success) {
+        setIsFavorited(false);
+        showSuccess('Đã bỏ sản phẩm khỏi danh sách yêu thích');
+      } else {
+        showWarning(result.message || 'Không thể bỏ sản phẩm yêu thích');
+      }
     } else {
-      showWarning(result.message || 'Không thể thêm vào danh sách yêu thích');
+      const result = await addFavoriteProduct(product._id);
+      if (result.success) {
+        setIsFavorited(true);
+        showSuccess('Đã thêm sản phẩm vào danh sách yêu thích');
+      } else {
+        showWarning(result.message || 'Không thể thêm vào danh sách yêu thích');
+      }
     }
 
     setIsAddingFavorite(false);
@@ -479,7 +487,7 @@ export default function ProductDetailPage({
               Trang chủ
             </Link>
             <span>/</span>
-            <Link href="/products" className="hover:text-primary-1">
+            <Link href="/category" className="hover:text-primary-1">
               Sản phẩm
             </Link>
             <span>/</span>
@@ -495,7 +503,7 @@ export default function ProductDetailPage({
           <div className="flex flex-col gap-4">
             {/* Main Image with Slide Controls */}
             <div className="group relative aspect-square w-full overflow-hidden rounded-lg bg-neutral-10">
-              <Image
+              <SafeImage
                 src={allImages[currentImageIndex]}
                 alt={product.name}
                 fill
@@ -540,7 +548,7 @@ export default function ProductDetailPage({
                         : 'border-2 border-neutral-7 hover:border-primary-1'
                     }`}
                   >
-                    <Image
+                    <SafeImage
                       src={img}
                       alt={`${product.name} ${idx}`}
                       width={65}
@@ -647,16 +655,17 @@ export default function ProductDetailPage({
                   Thêm vào giỏ
                 </button>
                 <button
-                  onClick={handleAddToFavorite}
+                  type="button"
+                  onClick={handleToggleFavorite}
                   disabled={isAddingFavorite}
-                  aria-label="Thêm vào yêu thích"
+                  aria-label={isFavorited ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${
-                    product.isFavorite
+                    isFavorited
                       ? 'border-primary-1 bg-primary-6 text-primary-1'
                       : 'border-neutral-7 text-neutral-4 hover:border-primary-1 hover:text-primary-1'
                   }`}
                 >
-                  {product.isFavorite ? <IoMdHeart size={18} /> : <IoMdHeartEmpty size={18} />}
+                  {isFavorited ? <IoMdHeart size={18} /> : <IoMdHeartEmpty size={18} />}
                 </button>
               </div>
             </div>
@@ -885,7 +894,7 @@ export default function ProductDetailPage({
             <ProductSection
               title="Gợi ý dành riêng cho bạn"
               products={recommendedProducts}
-              viewAllHref="/products"
+              viewAllHref="/category"
             />
           </div>
         )}

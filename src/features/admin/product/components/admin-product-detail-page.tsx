@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import type { AdminProduct } from "@/features/admin/product/servers";
 import AdminProductImageSlider from "./admin-product-image-slider";
 import { useToast } from "@/hooks";
@@ -12,7 +12,6 @@ import {
   FiBox,
   FiTag,
   FiFolder,
-  FiCalendar,
   FiTruck,
   FiStar,
   FiBookOpen,
@@ -280,7 +279,7 @@ export default function AdminProductDetailPage({
               <div className="p-3 bg-neutral-10/30 rounded-xl border border-neutral-20 space-y-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-4">Cập nhật lúc</p>
                 <p className="text-xs font-medium text-neutral-2">
-                  {formatDateTime((product as any).updatedAt)}
+                  {formatDateTime((product as { updatedAt?: string }).updatedAt)}
                 </p>
               </div>
             </div>
